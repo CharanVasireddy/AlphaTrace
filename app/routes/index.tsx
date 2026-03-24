@@ -45,7 +45,7 @@ function IndexPage() {
 
   useEffect(() => {
     setStepIndex(0)
-  }, [stateQuery.data?.analysis.search.steps.length, search.max_depth, search.use_alpha_beta])
+  }, [stateQuery.data?.analysis.search.steps, search.max_depth, search.use_alpha_beta])
 
   useEffect(() => {
     const stepCount = stateQuery.data?.analysis.search.steps.length ?? 0
@@ -56,7 +56,7 @@ function IndexPage() {
       setStepIndex((current) => Math.min(current + 1, stepCount - 1))
     }, speedMs)
     return () => window.clearTimeout(timer)
-  }, [speedMs, stateQuery.data?.analysis.search.steps.length, stepIndex])
+  }, [speedMs, stateQuery.data?.analysis.search.steps, stepIndex])
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ['state'] })

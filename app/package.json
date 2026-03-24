@@ -10,8 +10,10 @@
   "dependencies": {
     "@tanstack/react-query": "^5.64.1",
     "@tanstack/react-router": "^1.114.14",
+    "@types/dompurify": "^3.0.5",
     "@xyflow/react": "^12.5.3",
     "clsx": "^2.1.1",
+    "dompurify": "^3.3.3",
     "framer-motion": "^12.6.3",
     "lucide-react": "^0.511.0",
     "marked": "^15.0.8",

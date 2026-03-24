@@ -150,6 +150,9 @@ class NumericalBoard(GameState):
         hash_value = _TURN_HASH if self._is_max_turn else 0
         for index, value in enumerate(self._board):
             hash_value ^= _ZOBRIST[index][min(max(value, 0), 15)]
+        # Include scores in hash so transposition table entries are not reused
+        # across positions that differ only in accumulated score.
+        hash_value ^= hash((self._max_score, self._min_score))
         return hash_value
 
     @property

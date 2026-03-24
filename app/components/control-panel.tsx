@@ -41,7 +41,7 @@ export function ControlPanel(props: ControlPanelProps) {
         </div>
         <input
           type="range"
-          min={2}
+          min={1}
           max={10}
           value={search.max_depth}
           onChange={(event) => onSearchChange({ ...search, max_depth: Number(event.target.value) })}

@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import type { GameStateResponse, KnowledgeResponse } from '~/lib/types'
 import { PanelShell } from '~/components/panel-shell'
@@ -10,7 +11,7 @@ export function KnowledgePanel({
   knowledge: KnowledgeResponse
   state: GameStateResponse
 }) {
-  const html = useMemo(() => marked.parse(knowledge.raw_markdown) as string, [knowledge.raw_markdown])
+  const html = useMemo(() => DOMPurify.sanitize(marked.parse(knowledge.raw_markdown) as string), [knowledge.raw_markdown])
   const activeRules = state.analysis.evaluation.rule_applications.filter((rule) => rule.active)
 
   return (

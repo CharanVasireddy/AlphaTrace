@@ -533,3 +533,4 @@ class AlphaBetaEngine:
         for child in node.children:
             if child.move == best_move:
                 child.best_path = True
+                self._mark_best_path(child, best_move)
