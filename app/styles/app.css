@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply font-body;
+  margin: 0;
+  min-width: 320px;
+}
+
+#app {
+  min-height: 100vh;
+}
+
+.panel-glass {
+  @apply rounded-[32px] border border-white/10 bg-white/[0.05] p-5 shadow-glass backdrop-blur-xl md:p-6;
+}
+
+.range-input {
+  @apply h-2 w-full cursor-pointer appearance-none rounded-full bg-white/10;
+}
+
+.range-input::-webkit-slider-thumb {
+  appearance: none;
+  height: 18px;
+  width: 18px;
+  border-radius: 9999px;
+  background: #36f3c8;
+  box-shadow: 0 0 20px rgba(54, 243, 200, 0.4);
+}
+
+.knowledge-doc h1,
+.knowledge-doc h2,
+.knowledge-doc h3 {
+  @apply font-display text-white;
+}
+
+.knowledge-doc h1 {
+  @apply text-3xl;
+}
+
+.knowledge-doc h2 {
+  @apply mt-8 text-xl;
+}
+
+.knowledge-doc p,
+.knowledge-doc li {
+  @apply text-sm leading-7 text-slate-300;
+}
+
+.knowledge-doc ul {
+  @apply space-y-2 pl-5;
+}

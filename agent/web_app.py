@@ -1,0 +1,107 @@
+"""FastAPI application entrypoint for the Alpha-Beta tutor platform."""
+from __future__ import annotations
+
+import argparse
+import os
+from pathlib import Path
+
+import uvicorn
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from agent.schemas import AutoPlayRequest, ExplanationRequest, MoveRequest, SearchOptions, TreeRequest
+from agent.service import GameSessionService
+
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_KNOWLEDGE_PATH = BASE_DIR / "knowledge" / "game_rules.md"
+
+
+def create_app(knowledge_path: Path | None = None) -> FastAPI:
+    session = GameSessionService(knowledge_path or DEFAULT_KNOWLEDGE_PATH)
+    app = FastAPI(
+        title="Alpha-Beta Tutor Platform",
+        version="2.0.0",
+        description="Production-style FastAPI backend for an educational alpha-beta visualization system.",
+    )
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @app.get("/api/state")
+    def get_state(max_depth: int = 6, use_alpha_beta: bool = True) -> dict[str, object]:
+        return session.get_state(SearchOptions(max_depth=max_depth, use_alpha_beta=use_alpha_beta))
+
+    @app.post("/api/reset")
+    def reset(search: SearchOptions | None = None) -> dict[str, object]:
+        return session.reset(search or SearchOptions())
+
+    @app.post("/api/move")
+    def move(request: MoveRequest) -> dict[str, object]:
+        try:
+            return session.apply_human_move(request.index, request.search)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/agent-move")
+    def agent_move(search: SearchOptions | None = None) -> dict[str, object]:
+        return session.agent_move(search or SearchOptions())
+
+    @app.post("/api/auto")
+    def auto(request: AutoPlayRequest) -> dict[str, object]:
+        return session.autoplay(request.search)
+
+    @app.post("/api/pruning-tree")
+    def pruning_tree(request: TreeRequest) -> dict[str, object]:
+        payload = request.state.model_dump() if request.state else None
+        return session.pruning_tree(request.search, payload)
+
+    @app.post("/api/explanation")
+    def explanation(request: ExplanationRequest) -> dict[str, object]:
+        payload = request.state.model_dump() if request.state else None
+        return session.explanation(request.search, payload)
+
+    @app.get("/api/knowledge")
+    def knowledge() -> dict[str, object]:
+        return session.knowledge()
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok"}
+
+    return app
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="Run the Alpha-Beta Tutor FastAPI server.")
+    parser.add_argument("--host", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--reload", action="store_true")
+    parser.add_argument("knowledge_path", nargs="?", default=str(DEFAULT_KNOWLEDGE_PATH))
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    knowledge_path = Path(args.knowledge_path)
+    if not knowledge_path.exists():
+        raise FileNotFoundError(f"Knowledge file not found: {knowledge_path}")
+    if args.reload:
+        os.environ["ALPHA_BETA_KNOWLEDGE_PATH"] = str(knowledge_path)
+        uvicorn.run("agent.web_app:create_configured_app", host=args.host, port=args.port, reload=True)
+        return
+
+    app = create_app(knowledge_path)
+    uvicorn.run(app, host=args.host, port=args.port, reload=False)
+
+
+def create_configured_app() -> FastAPI:
+    knowledge_path = Path(os.environ.get("ALPHA_BETA_KNOWLEDGE_PATH", str(DEFAULT_KNOWLEDGE_PATH)))
+    return create_app(knowledge_path)
+
+
+if __name__ == "__main__":
+    main()

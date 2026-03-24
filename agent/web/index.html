@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alpha-Beta Board Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <p class="eyebrow">Local Browser App</p>
+      <h1>Alpha-Beta Board Lab</h1>
+      <p class="subtitle">Play the numerical board yourself, ask the engine for the next move, or let the search finish the whole game.</p>
+    </section>
+
+    <section class="dashboard">
+      <div class="panel score-panel">
+        <div>
+          <p class="label">Turn</p>
+          <h2 id="turnBadge">MAX</h2>
+        </div>
+        <div class="score-grid">
+          <article>
+            <p class="label">MAX score</p>
+            <strong id="maxScore">0</strong>
+          </article>
+          <article>
+            <p class="label">MIN score</p>
+            <strong id="minScore">0</strong>
+          </article>
+          <article>
+            <p class="label">Evaluation</p>
+            <strong id="evaluation">0</strong>
+          </article>
+          <article>
+            <p class="label">Best move</p>
+            <strong id="bestMove">-</strong>
+          </article>
+        </div>
+      </div>
+
+      <div class="panel controls-panel">
+        <div class="button-row">
+          <button id="resetBtn">Reset Game</button>
+          <button id="agentBtn">Agent Move</button>
+          <button id="autoBtn">Auto Finish</button>
+        </div>
+        <p id="statusLine" class="status">Loading board...</p>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="panel board-panel">
+        <div id="board" class="board" aria-label="Game board"></div>
+      </div>
+
+      <aside class="panel insight-panel">
+        <h3>How to use it</h3>
+        <p>Click any glowing tile to claim it for the current player.</p>
+        <p>Use <span class="mono">Agent Move</span> to let the search engine choose the turn.</p>
+        <p>Use <span class="mono">Auto Finish</span> to watch the rest of the game resolve instantly.</p>
+        <div class="terminal" id="resultBox"></div>
+      </aside>
+    </section>
+
+    <section class="trace-corner">
+      <aside class="panel trace-panel">
+        <div class="trace-head">
+          <h3>Alpha-Beta Pruning</h3>
+          <div class="trace-legend">
+            <span class="legend-pill max">MAX</span>
+            <span class="legend-pill min">MIN</span>
+            <span class="legend-pill pruned">PRUNED</span>
+          </div>
+        </div>
+        <div class="graph-frame">
+          <svg id="pruningGraph" class="pruning-graph" viewBox="0 0 760 360" role="img" aria-label="Alpha-beta pruning graph"></svg>
+        </div>
+        <p id="graphSummary" class="graph-summary"></p>
+      </aside>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
